@@ -1,0 +1,32 @@
+{
+  "displayName": "NovaMart Cloud Run Job Failure",
+  "combiner": "OR",
+  "enabled": true,
+  "notificationChannels": [
+    "projects/novamart-retail-media/notificationChannels/9348708026942567154"
+  ],
+  "conditions": [
+    {
+      "displayName": "NovaMart pipeline execution failed",
+      "conditionThreshold": {
+        "filter": "resource.type=\"cloud_run_job\" AND resource.label.\"job_name\"=\"novamart-retail-pipeline\" AND metric.type=\"run.googleapis.com/job/completed_execution_count\" AND metric.label.\"result\"=\"failed\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "0s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_SUM"
+          }
+        ],
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ],
+  "documentation": {
+    "content": "NovaMart scheduled retail-media pipeline execution failed. Check Cloud Run Job logs and the BigQuery retail_metadata.pipeline_runs table.",
+    "mimeType": "text/markdown"
+  }
+}
