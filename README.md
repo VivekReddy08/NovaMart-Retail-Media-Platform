@@ -8,6 +8,9 @@ NovaMart processes customer, product, transaction, campaign, and digital behavio
 
 ## Architecture
 
+![NovaMart Retail Media Data Platform Architecture](docs/images/novamart-architecture.svg)
+
+
 ```text
 Synthetic Retail Data
         |

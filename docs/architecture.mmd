@@ -1,0 +1,27 @@
+flowchart LR
+
+    A["Synthetic Retail Data<br/>Python"] --> B["Google Cloud Storage<br/>Raw Parquet Files"]
+
+    B --> C["Bronze Layer<br/>BigQuery"]
+    C --> D["Silver Layer<br/>Clean & Transform"]
+    D --> E["Gold Layer<br/>Business Models"]
+    E --> F["Analytics / BI Views"]
+
+    F --> G["Executive KPIs"]
+    F --> H["Channel Performance"]
+    F --> I["Audience Insights"]
+    F --> J["Product Insights"]
+
+    K["Cloud Scheduler<br/>Daily 8 AM"] --> L["Cloud Run Job"]
+    L --> M["Docker Container"]
+    M --> C
+
+    N["Cloud Build"] --> O["Artifact Registry"]
+    O --> L
+
+    M --> P["Data Quality Validation"]
+    M --> Q["Pipeline Metadata"]
+    Q --> R["BigQuery<br/>pipeline_runs"]
+
+    L --> S["Cloud Monitoring"]
+    S --> T["Failure Alert<br/>Email Notification"]
