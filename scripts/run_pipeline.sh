@@ -6,12 +6,12 @@ set -euo pipefail
 # CONFIGURATION
 # ==========================================
 
-PROJECT_ID="novamart-retail-media"
-BUCKET="gs://novamart-retail-media-raw"
-BRONZE_DATASET="retail_bronze"
+PROJECT_ID="${PROJECT_ID:-novamart-retail-media}"
+BUCKET="${BUCKET:-gs://novamart-retail-media-raw}"
+BRONZE_DATASET="${BRONZE_DATASET:-retail_bronze}"
 
 PIPELINE_NAME="novamart_retail_media_pipeline"
-ENVIRONMENT="dev"
+ENVIRONMENT="${ENVIRONMENT:-dev}"
 
 # ==========================================
 # PIPELINE RUN METADATA + LOGGING

@@ -75,6 +75,120 @@ The complete pipeline is containerized with Docker and executed using **Cloud Ru
 
 ---
 
+## Quick Start
+
+### Prerequisites
+
+You will need:
+
+- Python 3.10+
+- Google Cloud CLI
+- Git
+- Docker
+- A Google Cloud project with billing enabled
+
+The platform uses:
+
+- BigQuery
+- Cloud Storage
+- Cloud Build
+- Artifact Registry
+- Cloud Run Jobs
+- Cloud Scheduler
+- Cloud Monitoring
+
+### Clone the repository
+
+```bash
+git clone https://github.com/VivekReddy08/NovaMart-Retail-Media-Platform.git
+cd NovaMart-Retail-Media-Platform
+```
+
+### Create a Python environment
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Authenticate with Google Cloud
+
+```bash
+gcloud auth login
+gcloud auth application-default login
+gcloud config set project YOUR_GCP_PROJECT_ID
+```
+
+### Generate the synthetic retail datasets
+
+The data generators are available under:
+
+```text
+src/data_generation/
+```
+
+They create customer, product, transaction, web-event, campaign, and campaign-event datasets in Parquet format.
+
+### Configure the pipeline
+
+The pipeline supports environment-variable overrides:
+
+```bash
+export PROJECT_ID="your-gcp-project-id"
+export BUCKET="gs://your-raw-data-bucket"
+export BRONZE_DATASET="retail_bronze"
+export ENVIRONMENT="dev"
+```
+
+If these variables are not provided, the NovaMart development defaults are used.
+
+### Run locally
+
+```bash
+./scripts/run_pipeline.sh
+```
+
+The execution flow is:
+
+```text
+Bronze Ingestion
+      ↓
+Silver Transformations
+      ↓
+Gold Business Models
+      ↓
+Pipeline Validation
+      ↓
+Data Quality Validation
+      ↓
+Analytics / BI Views
+      ↓
+Run Metadata
+```
+
+### Build the container
+
+```bash
+gcloud builds submit   --tag REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/retail-pipeline:VERSION   .
+```
+
+### Deploy as a Cloud Run Job
+
+```bash
+gcloud run jobs create novamart-retail-pipeline   --image=REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/retail-pipeline:VERSION   --region=REGION   --task-timeout=20m   --memory=1Gi   --cpu=1
+```
+
+### Schedule daily execution
+
+Example schedule for 8:00 AM Central Time:
+
+```bash
+gcloud scheduler jobs create http novamart-retail-daily   --location=REGION   --schedule="0 8 * * *"   --time-zone="America/Chicago"   --uri="https://run.googleapis.com/v2/projects/PROJECT_ID/locations/REGION/jobs/novamart-retail-pipeline:run"   --http-method=POST
+```
+
+---
+
 ## Data Sources
 
 The project generates synthetic datasets representing a retail and retail-media ecosystem.

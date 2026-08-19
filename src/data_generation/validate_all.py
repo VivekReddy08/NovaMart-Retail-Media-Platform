@@ -490,5 +490,5 @@ def validate_all():
 
 
 if __name__ == "__main__":
-    validate_all()cd ~/retail-media-platform
+    validate_all()
 source .venv/bin/activate

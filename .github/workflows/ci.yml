@@ -1,0 +1,58 @@
+name: NovaMart CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Data Platform
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Python syntax
+        run: |
+          python -m compileall -q src
+          echo "Python syntax validation passed"
+
+      - name: Validate shell scripts
+        run: |
+          bash -n scripts/run_pipeline.sh
+          bash -n scripts/run_data_quality.sh
+          echo "Shell syntax validation passed"
+
+      - name: Validate required project files
+        run: |
+          test -f Dockerfile
+          test -f requirements.txt
+          test -f README.md
+          test -f LICENSE
+          test -f scripts/run_pipeline.sh
+          test -f tests/data_quality.sql
+          echo "Required project files validated"
+
+      - name: Validate SQL layers
+        run: |
+          test "$(find sql/silver -name '*.sql' | wc -l)" -gt 0
+          test "$(find sql/gold -name '*.sql' | wc -l)" -gt 0
+          test "$(find sql/analytics -name '*.sql' | wc -l)" -gt 0
+          echo "Silver, Gold and Analytics SQL layers validated"
+
+      - name: Validate Dockerfile
+        run: |
+          grep -q '^FROM ' Dockerfile
+          grep -q 'run_pipeline.sh' Dockerfile
+          echo "Dockerfile validation passed"
